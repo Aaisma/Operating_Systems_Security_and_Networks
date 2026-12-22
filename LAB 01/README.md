@@ -2,15 +2,7 @@
 
 ## Introduction
 
-This lab covers the basics of working on the Linux command line using Ubuntu (WSL). It includes everyday file handling, installing software with `apt`, and compiling a simple C program with GCC. All work was done inside a dedicated `linux_lab` directory, which was removed at the end.
-
-## Objectives
-
-1. Create, edit, view, copy, rename, and delete files and directories.
-2. Inspect file permissions and metadata with `ls -l`.
-3. Manage packages with `apt` (update, install, search).
-4. Write, compile, run, and modify a C program using `gcc`, including the `-Wall` flag.
-5. Clean up the workspace and verify the results.
+This lab covers file handling, package management with apt, and compiling a C program with GCC on Ubuntu (WSL).
 
 ## Tasks
 
@@ -57,8 +49,3 @@ ls -lh ~/os-labs/week1/linux_lab/  # detailed listing
 - `hello.c` first printed the sum of 10 and 5 (**15**), then after editing, the sum of 100 and 200 (**300**).
 - The `linux_lab` directory was deleted with `rm -rf`.
 
-## Environment
-
-- Ubuntu on WSL
-- GNU nano 8.7.1
-- GCC 15.2.0

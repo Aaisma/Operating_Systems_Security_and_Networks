@@ -2,16 +2,7 @@
 
 ## Introduction
 
-This lab looks at how a running process is laid out in virtual memory. The OS gives each process its own private virtual address space, split into regions: uninitialized globals go in `.bss`, local variables live on the stack, and `malloc()` memory comes from the heap. The program `demo.c` is built with debug symbols and paused inside GDB on Ubuntu (WSL). `readelf` is used to compare the static layout of the file with the live layout shown by the kernel. All work is in a folder called `LAB 4.2`.
-
-## Objectives
-
-1. Compile `demo.c` with `-g` and run it in GDB.
-2. Find the `.bss` range with `info files` and check that the global variable falls inside it.
-3. Compare the file layout (`readelf -l`) with the runtime layout and explain the base address of a PIE.
-4. Get the `[heap]` and `[stack]` ranges with `info proc mappings`.
-5. Read stack and heap values with `print` and `x`, and explain `x/1wd`.
-6. Answer the post-lab questions.
+This lab looks at how a running process is laid out in virtual memory. The OS gives each process its own private virtual address space and split it into regions.
 
 ## Programs
 
@@ -82,10 +73,3 @@ gdb ./demo                  # start GDB
 - **Do the stack and heap move toward each other?** Yes. The heap grows upward, so its end address (`0x55555557a000`) increases. The stack grows downward, so its start address (`0x7ffffffde000`) decreases. The gap is `0x7ffffffde000 - 0x55555557a000 = 0x2AAAAAA64000`. If the heap grows by Δh and the stack by Δs, the new gap is `0x2AAAAAA64000 - Δh - Δs`, which is always smaller.
 - **Same addresses in two terminals?** Normally the addresses differ because Linux randomizes the layout (ASLR) on each run. Inside GDB, ASLR is off, so the addresses stay the same. Even if the printed addresses match, the processes do not share memory. Each process has its own virtual address space that the OS maps to different physical RAM, so one program cannot read or change the other's data.
 
-## Environment
-
-- Ubuntu on WSL
-- GNU gdb 17.1 (Ubuntu 17.1-2ubuntu1)
-- GCC (Ubuntu)
-- GNU nano 8.7.1
-- readelf (GNU binutils)

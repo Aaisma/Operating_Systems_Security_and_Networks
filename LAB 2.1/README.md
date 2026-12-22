@@ -1,66 +1,40 @@
-# ST5003CMD – Operating Systems, Security and Networks (Labs)
-
-**Author:** Aaisma Wagle
-**Program:** BSc (Hons) Computer Science with Artificial Intelligence
-**College:** Softwarica College of IT and E-commerce (in collaboration with Coventry University)
-**Instructor:** Rupak Rajbanshi
+# LAB 2.1: C Libraries, Linking, and ELF Executable Structure
 
 ## Introduction
 
-This repository holds my lab work for the Operating Systems, Security and Networks module. All labs were done in a Linux (Ubuntu on WSL) terminal using `nano` and `gcc`. Each lab builds on the one before it, moving from basic Linux commands to how programs run and use memory.
+This lab uses one short C program on Ubuntu (WSL) to see how a program is linked to the C standard library, how static and dynamic linking differ, and what is inside the executable.
 
-## Labs
+## Programs
 
-| Lab | Title | Focus |
-|-----|-------|-------|
-| 01 | Linux Fundamentals | Files, folders, `apt`, first C program |
-| 02 | C Programming Basics | GCC compilation stages and exit status |
-| 2.1 | C Libraries, Linking, and ELF Executable Structure | glibc, static vs dynamic linking, `readelf`, `ldd` |
-| 03 | Process Lifecycles and OS Interaction | Processes, PID/PPID, exit codes, standard I/O |
-| 04 | Understanding System Internals | Data type sizes and memory segments |
+- **procinfo** (`procinfo.c`): Prints its own PID and PPID and the current time using `getpid()`, `getppid()`, `time()`, `localtime()`, `asctime()` and `printf()`.
 
-## Learning Objectives
-
-### Lab 01 – Linux Fundamentals
-- Create, edit, view, copy, move and delete files and directories.
-- Check file permissions with `ls -l`.
-- Update and install packages using `apt`.
-- Compile and run a simple C program with `gcc`, including the `-Wall` flag.
-
-### Lab 02 – C Programming Basics
-- Understand the structure of a C program.
-- Explain the four GCC stages: preprocessing (`.i`), compilation (`.s`), assembling (`.o`) and linking (executable).
-- Use `echo $?` to read a program's exit status (0 = success, non-zero = failure).
-- Explain why C is a compiled language.
-
-### Lab 2.1 – C Libraries, Linking, and ELF Executable Structure
-- Understand the two halves of the C Standard Library: header files (`/usr/include/`, declarations only) and precompiled libraries (`.a` static, `.so` shared).
-- Compare static linking (`gcc -static`) vs dynamic linking, and explain the resulting file size difference.
-- Inspect an executable's ELF structure with `readelf -h`, `-l` and `-d`.
-- Trace shared library dependencies with `ldd`.
-
-### Lab 03 – Process Lifecycles and OS Interaction
-- See a running program as a process using `ps` and `ps aux | grep`.
-- Find a process's PID and its parent's PPID with `getpid()` and `getppid()`.
-- Use exit codes to send success or failure back to the OS.
-- Use standard input and output (`scanf()` and `printf()`).
-
-### Lab 04 – Understanding System Internals
-- Use `sizeof()` to check data type sizes and confirm a 64-bit system.
-- Explain why `long` differs between 32-bit and 64-bit systems.
-- Identify the five memory segments: Text, Data, BSS, Heap and Stack.
-- Print variable addresses with `%p` and see the memory layout (and the effect of ASLR).
-
-## Tools Used
-- Ubuntu on WSL
-- GCC
-- Nano
-- Git and GitHub
-
-## How to Compile and Run
+## Useful Commands
 
 ```bash
-gcc file.c -o output_name
-./output_name
-echo $?
+gcc procinfo.c -o procinfo_dynamic            # compile with dynamic linking (default)
+gcc -static procinfo.c -o procinfo_static     # compile with static linking
+./procinfo_dynamic                            # run
+ls -lh procinfo_static procinfo_dynamic       # compare file sizes
+readelf -h procinfo_dynamic                   # ELF header
+readelf -l procinfo_dynamic                   # program headers
+readelf -d procinfo_dynamic                   # dynamic section
+ldd procinfo_dynamic                          # shared library dependencies
 ```
+
+## Results
+
+| Task | Result |
+|---|---|
+| Header files | `stdio.h` and `unistd.h` are in `/usr/include/` and hold declarations |
+| Libraries | `libc.so.6` is in `/lib/x86_64-linux-gnu/` and `libc.a` is in `/usr/lib/x86_64-linux-gnu/` |
+| Static linking | `procinfo_static` is 961K |
+| Dynamic linking | `procinfo_dynamic` is 16K |
+| `readelf -h` | ELF64, little endian, DYN (PIE), x86-64, entry point `0x1140` |
+| `readelf -l` | Interpreter `/lib64/ld-linux-x86-64.so.2`, 4 `LOAD` segments, stack is not executable |
+| `readelf -d` | The only needed library is `libc.so.6` |
+| `ldd` | Dynamic file lists `linux-vdso.so.1`, `libc.so.6` and the dynamic linker. Static file is "not a dynamic executable" |
+
+## Conclusion
+
+Header files only declare functions, while the compiled code is in the `.a` and `.so` libraries. Static linking copies the needed code into the executable, so the file is larger but does not depend on shared libraries. Dynamic linking keeps the file small and loads `libc.so.6` when the program runs.
+
